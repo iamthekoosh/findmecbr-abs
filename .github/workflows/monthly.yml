@@ -1,0 +1,22 @@
+name: Monthly ABS pull
+on:
+  schedule:
+    - cron: '0 18 1 * *' # 1st of each month, 18:00 UTC (early on the 2nd in Canberra)
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node fetch.mjs
+      - name: Commit if the figures changed
+        run: |
+          git config user.name findmecbr
+          git config user.email iamthekoosh@users.noreply.github.com
+          git add data
+          git diff --cached --quiet || (git commit -m "Monthly ABS pull" && git push)
